@@ -67,15 +67,16 @@ test('a filled page has the name, the contact and the share tags, and no gap is 
 
 test('the site goes online only with one address, a contact, no log and no public previews', () => {
   const hosting = readHosting(), mail = 'mailto:hello@runnel.example';
+  const free = { ...hosting, workers_dev: true, routes: [] };
   const own = { ...hosting, workers_dev: false, routes: [{ pattern: 'runnel.example', custom_domain: true }] };
   const count = (...ask: Parameters<typeof deployProblems>): number => deployProblems(...ask).length;
   assert.deepEqual([hosting.preview_urls, hosting.observability], [false, { enabled: false }]);
-  assert.equal(count('https://runnel.me.workers.dev', mail, hosting), 0);
+  assert.equal(count('https://runnel.me.workers.dev', mail, free), 0);
   assert.equal(count('https://runnel.example', 'https://x.com/runnel', own), 0);
   assert.equal(count('https://runnel.example', mail, { ...own, workers_dev: true }), 1, 'two addresses');
   assert.equal(count('https://runnel.example', mail, { ...own, routes: [...own.routes, { pattern: 'www.runnel.example', custom_domain: true }] }), 1, 'two addresses');
-  assert.equal(count('https://runnel.example', mail, hosting), 2, 'still set up for the free address');
-  assert.equal(count('https://runnel.workers.dev', mail, hosting), 1, 'the account is missing');
+  assert.equal(count('https://runnel.example', mail, free), 2, 'still set up for the free address');
+  assert.equal(count('https://runnel.workers.dev', mail, free), 1, 'the account is missing');
   for (const site of ['', 'http://runnel.example', 'https://runnel.example/', 'runnel.example']) assert.ok(count(site, mail, own) > 0, site);
   for (const contact of ['', 'hello@runnel.example', 'mailto:hello', 'mailto:a@b"onclick']) assert.equal(count('https://runnel.example', contact, own), 1, contact);
   assert.equal(count('https://runnel.example', mail, { ...own, preview_urls: true, observability: { enabled: true } }), 2);

@@ -4,7 +4,7 @@ Give every client their own payment address. Spend it all together.
 
 Payments on a blockchain are public. If you give all your clients the same address, each of them can read what the others pay you and how much you have. Runnel gives every client a permanent address of their own for USDT on BNB Chain. All the money lands in one private balance on NEAR Intents, and you send from it to any BNB Chain wallet.
 
-**Live app:** https://runnel.bunnyyxtan.workers.dev · **Demo with pretend money:** https://runnel.bunnyyxtan.workers.dev/demo/
+**Live app:** https://runnelpay.xyz · **Demo with pretend money:** https://runnelpay.xyz/demo/
 
 A runnel is a small stream; many of them flow into one river. The name is written in one place, `src/brand.ts`.
 

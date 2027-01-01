@@ -4,7 +4,26 @@ Give every client their own payment address. Spend it all together.
 
 Payments on a blockchain are public. If you give all your clients the same address, each of them can read what the others pay you and how much you have. Runnel gives every client a permanent address of their own for USDT on BNB Chain. All the money lands in one private balance on NEAR Intents, and you send from it to any BNB Chain wallet.
 
+**Live app:** https://runnel.bunnyyxtan.workers.dev · **Demo with pretend money:** https://runnel.bunnyyxtan.workers.dev/demo/
+
 A runnel is a small stream; many of them flow into one river. The name is written in one place, `src/brand.ts`.
+
+## Built with NEAR
+
+Runnel has no smart contract and no database. The private part is NEAR Confidential Intents, used through the 1Click API.
+
+| NEAR | What it does in Runnel | Code |
+|---|---|---|
+| NEAR accounts | Every client is a NEAR account of its own. All of them come from the same 12 words, on NEAR's standard key path. | `src/core/phrase.ts` |
+| Confidential Intents, permanent address | `POST /v0/quote` gives each account a permanent BNB Chain address. USDT sent there lands in that account's private balance. | `server/quote-shapes.ts` |
+| Sign-in with a signed text | `/v0/auth/authenticate`: the browser proves that it holds the key. Only then does NEAR show the private balance and payments. | `src/core/near.ts` |
+| Private balances and history | `/v0/account/balances` and `/v0/quotes` are read for each client and shown as one balance. | `src/core/near.ts` |
+| Confidential payouts | The money of several clients is put together inside NEAR Intents, then paid out to any BNB Chain wallet. `/v0/generate-intent` writes the instruction, the browser checks and signs it, `/v0/submit-intent` sends it. | `src/core/moves.ts`, `src/core/checks.ts` |
+| NEAR RPC (FastNEAR, with a second provider) | Reads the current salt of the `intents.near` contract, which the sign-in needs. | `src/core/near.ts` |
+
+Runnel calls the API directly and not through the SDK. Every client has a NEAR session of its own, and each answer is checked before anything is signed.
+
+The app received and paid out real USDT on BNB Chain with this setup on 30 December 2026.
 
 ## Run it
 

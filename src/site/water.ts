@@ -31,7 +31,7 @@ void main() {
 
 const LIGHT = `#version 300 es
 precision highp float; in vec2 uv; out vec4 color;
-uniform sampler2D near, far, ripple, words; uniform vec2 size, texel; uniform float time, page; uniform vec4 box;
+uniform sampler2D near, far, ripple, words; uniform vec2 size, texel; uniform float time, page, shrunk; uniform vec4 box;
 const vec3 SKY = vec3(.737, .851, .918), DEEP = vec3(.33, .60, .75), INK = vec3(.043, .133, .188);
 float wave(vec2 p) {
   p += vec2(sin(p.y * .9 + time * .5), cos(p.x * .7 - time * .4)) * .9;
@@ -59,7 +59,11 @@ void main() {
   vec2 place = vec2(uv.x * size.x, page + (1. - uv.y) * size.y);
   float deep = smoothstep(.75, 1., texture(far, uv).r);
   vec2 p = place * .0105;
+#ifdef SOFT
+  vec2 swell = vec2(0);
+#else
   vec2 swell = vec2(wave(p + vec2(.12, 0)) - wave(p - vec2(.12, 0)), wave(p + vec2(0, .12)) - wave(p - vec2(0, .12))) * .055 * deep;
+#endif
   vec3 normal = normalize(vec3(-slope * 6.5 - rings * 2.6 - swell, 1.));
   vec3 sun = normalize(vec3(-.45, .75, .75));
   float facing = dot(normal.xy, sun.xy);
@@ -69,7 +73,7 @@ void main() {
   water = mix(water, vec3(1.), light * .5 * deep);
   vec2 bent = uv - normal.xy * vec2(.020 * size.y / size.x, .020);
   vec2 word = (vec2(bent.x * size.x, page + (1. - bent.y) * size.y) - box.xy) / box.zw;
-  if (word.x > 0. && word.x < 1. && word.y > 0. && word.y < 1.) water = mix(water, INK, texture(words, word).a * .94);
+  if (word.x > 0. && word.x < 1. && word.y > 0. && word.y < 1.) water = mix(water, INK, textureLod(words, word, shrunk).a * .94);
   float glint = pow(max(dot(normal, normalize(sun + vec3(0, 0, 1))), 0.), 90.);
   water = mix(water, vec3(1.), min(glint * (.25 + .75 * (1. - deep)), 1.));
   float rim = smoothstep(.5, .62, edge) * (1. - smoothstep(.62, .86, edge));
@@ -78,6 +82,12 @@ void main() {
 }`;
 
 export interface Water {
+  /** No graphics card: the processor draws, with less detail. */
+  readonly isSoft: boolean;
+  /** The sharpness to begin with. */
+  start(): number;
+  /** Draws some water and says how many milliseconds one picture takes. Ends early when that is more than `most`. */
+  cost(most: number): number;
   /** `page`: the place of the page where the picture begins. `paint` draws in page pixels, white is water. */
   draw(page: number, time: number, paint: (ink: CanvasRenderingContext2D) => void): void;
   /** Something falls into the water at this place of the page. */
@@ -89,12 +99,19 @@ export interface Water {
 }
 
 const INK_SCALE = 0.5;
+const SOFT_INK_SCALE = 0.35;
+/** So many dots can a processor light in time. */
+const SOFT_DOTS = 800_000;
 const RIPPLE_SCALE = 0.2;
 const MAX_HITS = 8;
 
-/** Null when this browser cannot do it. Then the page keeps its still picture. */
-export function createWater(canvas: HTMLCanvasElement): Water | null {
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
+/** Null when this browser cannot do it. Then the page keeps its still picture. `maySoft`: also try it without a graphics card. */
+export function createWater(canvas: HTMLCanvasElement, maySoft: boolean): Water | null {
+  const wish: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' };
+  const card = canvas.getContext('webgl2', { ...wish, failIfMajorPerformanceCaveat: true });
+  const gl = card ?? (maySoft ? canvas.getContext('webgl2', wish) : null);
+  const isSoft = !card;
+  const inkScale = isSoft ? SOFT_INK_SCALE : INK_SCALE;
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
   gl.getExtension('OES_texture_float_linear');
 
@@ -116,7 +133,7 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
   };
   const blur = program(BLUR);
   const ripple = program(RIPPLE);
-  const light = program(LIGHT);
+  const light = program(isSoft ? LIGHT.replace('\n', '\n#define SOFT\n') : LIGHT);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -145,7 +162,10 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
   const [near, far, spare] = [target(), target(), target()];
   let rings = [target(), target()] as [ReturnType<typeof target>, ReturnType<typeof target>];
   const wordsPicture = texture();
+  // Smaller copies of the words, so that their edges stay even when the picture is small.
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.generateMipmap(gl.TEXTURE_2D);
   let box = { x: 0, y: 0, width: 1, height: 1 };
   let size = { width: 1, height: 1, inkWidth: 1, inkHeight: 1, ringWidth: 1, ringHeight: 1 };
   let hits: { x: number; y: number; radius: number; strength: number }[] = [];
@@ -157,26 +177,44 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
     gl.viewport(0, 0, width, height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  /** `reach` is in page pixels. */
   const smooth = (from: WebGLTexture, to: ReturnType<typeof target>, reach: number): void => {
     blur.use();
     gl.uniform1i(blur.at('from'), 0);
     bind(0, from);
-    gl.uniform2f(blur.at('by'), reach / size.inkWidth, 0);
+    gl.uniform2f(blur.at('by'), reach / size.width, 0);
     run(spare.frame, size.inkWidth, size.inkHeight);
     bind(0, spare.picture);
-    gl.uniform2f(blur.at('by'), 0, reach / size.inkHeight);
+    gl.uniform2f(blur.at('by'), 0, reach / size.height);
     run(to.frame, size.inkWidth, size.inkHeight);
   };
 
+  // More than this nobody sees in moving water, and phones stay cool.
+  const finest = (): number => Math.min(devicePixelRatio, 1.5, 2200 / canvas.clientWidth);
+
   const water: Water = {
+    isSoft,
+    start: () => (isSoft ? Math.min(1, Math.sqrt(SOFT_DOTS / (canvas.clientWidth * canvas.clientHeight)) / finest()) : 1),
+    cost(most) {
+      const pixel = new Uint8Array(4);
+      const one = (): number => {
+        const from = performance.now();
+        water.draw(0, 0, (pen) => pen.fillRect(0, size.height * 0.45, size.width, size.height));
+        // Reading from the picture waits until it is drawn.
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        return performance.now() - from;
+      };
+      one(); // The first one also prepares everything.
+      const first = one();
+      return first > most ? first : (first + one() + one()) / 3;
+    },
     resize(quality) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      // More than this nobody sees in moving water, and phones stay cool.
-      const density = Math.min(devicePixelRatio, 1.5, 2200 / width) * quality;
+      const density = finest() * quality;
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
-      size = { width, height, inkWidth: Math.ceil(width * INK_SCALE), inkHeight: Math.ceil(height * INK_SCALE), ringWidth: Math.ceil(width * RIPPLE_SCALE), ringHeight: Math.ceil(height * RIPPLE_SCALE) };
+      size = { width, height, inkWidth: Math.ceil(width * inkScale), inkHeight: Math.ceil(height * inkScale), ringWidth: Math.ceil(width * RIPPLE_SCALE), ringHeight: Math.ceil(height * RIPPLE_SCALE) };
       flat.width = size.inkWidth;
       flat.height = size.inkHeight;
       for (const one of [near, far, spare]) fit(one, size.inkWidth, size.inkHeight);
@@ -196,11 +234,12 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
       paint(pen);
       bind(0, wordsPicture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+      gl.generateMipmap(gl.TEXTURE_2D);
     },
     draw(page, time, paint) {
       ink.setTransform(1, 0, 0, 1, 0, 0);
       ink.clearRect(0, 0, flat.width, flat.height);
-      ink.setTransform(INK_SCALE, 0, 0, INK_SCALE, 0, -page * INK_SCALE);
+      ink.setTransform(inkScale, 0, 0, inkScale, 0, -page * inkScale);
       ink.fillStyle = ink.strokeStyle = '#fff';
       paint(ink);
       gl.disable(gl.BLEND);
@@ -208,8 +247,8 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
       bind(0, flatPicture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      smooth(flatPicture, near, 0.9);
-      smooth(near.picture, far, 2.2);
+      smooth(flatPicture, near, 1.8);
+      smooth(near.picture, far, 4.4);
 
       const moved = lastPage === null ? 0 : (lastPage - page) / size.height;
       lastPage = page;
@@ -236,9 +275,10 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
         gl.uniform1i(light.at(name), i);
       }
       gl.uniform2f(light.at('size'), size.width, size.height);
-      gl.uniform2f(light.at('texel'), 1 / size.inkWidth, 1 / size.inkHeight);
+      gl.uniform2f(light.at('texel'), 2 / size.width, 2 / size.height);
       gl.uniform1f(light.at('time'), time);
       gl.uniform1f(light.at('page'), page);
+      gl.uniform1f(light.at('shrunk'), Math.max(0, Math.log2((Math.min(devicePixelRatio, 2) * size.width) / canvas.width)));
       gl.uniform4f(light.at('box'), box.x, box.y, box.width, box.height);
       run(null, canvas.width, canvas.height);
     },

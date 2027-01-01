@@ -1,4 +1,4 @@
-import { expect, expectFits, expectSound, test } from './helpers.ts';
+import { afterPictures, expect, expectFits, expectSound, slowPictures, test } from './helpers.ts';
 
 // The first page with its water. It is only drawn where a graphics card does the work, so this needs one.
 test.use({ launchOptions: { args: ['--ignore-gpu-blocklist'] } });
@@ -73,6 +73,30 @@ test.describe('with motion', () => {
     await page.getByRole('button', { name: 'Play animation' }).click();
     await page.waitForTimeout(2000);
     await expect(balance).toHaveText('3,960.00 USDT');
+  });
+
+  test('a browser that saves power keeps sharp, moving water', async ({ page }) => {
+    await slowPictures(page, 33.4);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/wet flows/);
+    const full = await page.locator('canvas').evaluate((one: HTMLCanvasElement) => one.width);
+    await afterPictures(page, 700);
+    await expect(page.getByRole('button', { name: 'Pause animation' })).toBeVisible();
+    expect(await page.locator('canvas').evaluate((one: HTMLCanvasElement) => one.width)).toBe(full);
+  });
+
+  test('a device that is too slow gets sharp, standing water, and "Play animation" is obeyed', async ({ page }) => {
+    await slowPictures(page, 90);
+    await page.goto('/');
+    const full = await page.locator('canvas').evaluate((one: HTMLCanvasElement) => one.width);
+    await page.getByRole('button', { name: 'Play animation' }).waitFor();
+    const width = (): Promise<number> => page.locator('canvas').evaluate((one: HTMLCanvasElement) => one.width);
+    await expect.poll(width).toBe(full);
+    await page.getByRole('button', { name: 'Play animation' }).click();
+    await afterPictures(page, 1100);
+    await expect(page.getByRole('button', { name: 'Pause animation' })).toBeVisible();
+    await page.getByRole('button', { name: 'Pause animation' }).click();
+    await expect.poll(width).toBe(full);
   });
 
   test('coming back from another tab does not make the water work twice', async ({ page }) => {

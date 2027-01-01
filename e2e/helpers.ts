@@ -117,3 +117,16 @@ export async function unlock(page: Page, password = PASSWORD): Promise<void> {
   await page.getByRole('button', { name: 'Unlock' }).click();
 }
 export { expect };
+
+/** The clock of a browser that shows a picture only every `ms` milliseconds. The waiting itself is skipped. */
+export async function slowPictures(page: Page, ms: number): Promise<void> {
+  await page.addInitScript((each) => {
+    let at = 0;
+    const ask = requestAnimationFrame.bind(window);
+    const tick = (): void => { at += each; Object.assign(window, { pictures: at / each }); ask(tick); };
+    ask(tick);
+    performance.now = () => at;
+    window.requestAnimationFrame = (work) => ask(() => work(at));
+  }, ms);
+}
+export const afterPictures = (page: Page, count: number): Promise<unknown> => page.waitForFunction((wanted) => (window as unknown as { pictures: number }).pictures >= wanted, count);

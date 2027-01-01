@@ -1,13 +1,16 @@
 import { createGate } from './gate.ts';
 import { createMap } from './map.ts';
 import { all, body, type Clock, find, type Part, type Stage, swell, topOf } from './part.ts';
+import { createPace } from './pace.ts';
 import { type Point, through } from './path.ts';
 import { createPool } from './pool.ts';
 import type { Water } from './water.ts';
 import { createCompare, createHow } from './waves.ts';
 
-const SLOW_MS = 26;
-const LOWEST_QUALITY = 0.45;
+/** Without a graphics card the processor draws. This many milliseconds between two pictures leave it time for the rest. */
+const SOFT_MS = 30;
+/** At rest the picture is as sharp as it can be. It is drawn so when nobody has scrolled for this long. */
+const SETTLE_MS = 200;
 
 export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill: boolean): void {
   const root = document.documentElement;
@@ -18,11 +21,11 @@ export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill
   const last = find('.last');
   let trail: Point[] = [];
   let sea = 0;
-  let quality = 1;
+  const pace = createPace(water.start(), water.isSoft);
+  let sharpness = pace.quality;
   let isStill = startsStill;
   let time = 3;
   let before = performance.now();
-  let tempo = 16;
 
   /** One stream leaves the pool, runs down beside the page, and ends in the vessel above the gate. */
   function route(): Point[] {
@@ -38,7 +41,7 @@ export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill
     return through(corners, 9);
   }
   function measure(): void {
-    water.resize(quality);
+    water.resize(sharpness);
     stage.width = root.clientWidth;
     stage.isWide = stage.width >= 992;
     stage.side = stage.isWide ? Math.max(24, (stage.width - find('.hero .wrap').offsetWidth) / 4) : 6;
@@ -78,20 +81,19 @@ export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill
     });
   }
 
-  let frames = 0;
+  function sharpen(wanted: number): void {
+    if (wanted === sharpness) return;
+    sharpness = wanted;
+    water.resize(sharpness);
+  }
   let next = 0;
   function loop(now: number): void {
     if (isStill || document.hidden) return;
-    tempo += (Math.min(now - before, 100) - tempo) * 0.04;
-    if (++frames > 90 && tempo > SLOW_MS) {
-      if (quality < LOWEST_QUALITY) return setStill(true);
-      quality *= 0.72;
-      frames = 0;
-      tempo = 16;
-      water.resize(quality);
-    }
-    draw(now);
     next = requestAnimationFrame(loop);
+    if (water.isSoft && now - before < SOFT_MS) return;
+    if (!pace.goesOn(now - before)) return setStill(true);
+    sharpen(pace.quality);
+    draw(now);
   }
   // A hidden page keeps its last request, so without the first line every visit to another tab would add one more loop.
   const start = (): void => { cancelAnimationFrame(next); before = performance.now(); next = requestAnimationFrame(loop); };
@@ -100,11 +102,19 @@ export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill
     isStill = wanted;
     root.classList.toggle('still', isStill);
     calm.textContent = isStill ? 'Play animation' : 'Pause animation';
-    if (isStill) stage.redraw(); else start();
+    if (isStill) rest(); else start();
+  }
+  /** Standing water follows the page quickly first, and gets sharp once the page stands still too. */
+  let settling = 0;
+  function rest(): void {
+    sharpen(pace.quality);
+    stage.redraw();
+    clearTimeout(settling);
+    settling = window.setTimeout(() => { if (isStill && sharpness !== 1) { sharpen(1); stage.redraw(); } }, SETTLE_MS);
   }
   const calm = find<HTMLButtonElement>('.calm');
   calm.hidden = startsStill;
-  calm.addEventListener('click', () => setStill(!isStill));
+  calm.addEventListener('click', () => { pace.insist(); setStill(!isStill); });
 
   measure();
   // The browser went to a linked section before the scenes made the page longer.
@@ -112,7 +122,7 @@ export function createScene(water: Water, canvas: HTMLCanvasElement, startsStill
   let waiting = 0;
   new ResizeObserver(() => { clearTimeout(waiting); waiting = window.setTimeout(() => { measure(); stage.redraw(); }, 80); }).observe(document.body);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !isStill) start(); });
-  window.addEventListener('scroll', () => { if (isStill) stage.redraw(); }, { passive: true });
+  window.addEventListener('scroll', () => { if (isStill) rest(); }, { passive: true });
   window.addEventListener('pointermove', ({ clientX, clientY }) => {
     const y = clientY + scrollY;
     if (!isStill && ((y > pool.surface && y < pool.floor) || y > sea)) water.hit(clientX, y, 14, 0.1);

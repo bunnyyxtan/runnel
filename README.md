@@ -51,7 +51,7 @@ npm run e2e       browser tests on phone and desktop sizes, with accessibility c
 node scripts/live-browser.ts    the real app in a browser against the real NEAR, without money (start it with a key first)
 ```
 
-Run `npm run build` before `npm run e2e`. The tests use a pretend NEAR and never move money. The ones in `e2e/water.spec.ts` need a graphics card.
+Run `npm run build` before `npm run e2e`. The tests use a pretend NEAR and never move money. The ones in `e2e/water.spec.ts` need a graphics card, and `e2e/soft.spec.ts` needs Windows.
 
 The site runs on Cloudflare Workers, which differs from Node in some details. So one unit test runs the server in Cloudflare's own runtime, and `E2E_HOST=cloudflare npm run e2e` does the same with all browser tests.
 
@@ -83,7 +83,7 @@ server       the one route, security headers, limits. Entries for Cloudflare Wor
 test, e2e    unit tests and browser tests
 ```
 
-The first page is complete without any script. A browser with a graphics card gets the water on top: `src/site/water.ts` draws it with WebGL, written for this page, without a library. `scene.ts` runs it and lowers its quality when a device is slow. People who ask their device for less motion get it standing still, and there is a button to pause it. If the device takes the graphics card away, the page goes on without water.
+The first page is complete without any script. A browser that is quick enough gets the water on top: `src/site/water.ts` draws it with WebGL, written for this page, without a library. Without a graphics card it draws a lighter version, if one picture takes at most 40 ms. `src/site/pace.ts` decides how sharp the water is and when it rests. `scene.ts` runs it and lowers its quality when a device is slow. People who ask their device for less motion get it standing still, and there is a button to pause it. If the device takes the graphics card away, the page goes on without water.
 
 The pictures of the app on the first page come from the demo. After a change in the app, take them again with `node scripts/pictures.ts` (needs ffmpeg and a graphics card).
 

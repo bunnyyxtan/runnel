@@ -1,5 +1,8 @@
 import { createScene } from './scene.ts';
-import { createWater } from './water.ts';
+import { createWater, type Water } from './water.ts';
+
+/** Without a graphics card one picture may take this long. Above it the page would feel slow. */
+const MOST_MS = 40;
 
 // The page is complete without any of this. Only a browser that can draw the water gets the wet version.
 const canvas = document.createElement('canvas');
@@ -17,12 +20,20 @@ const dryUp = (): void => {
   location.reload();
 };
 if (dry !== undefined && dry > 0) addEventListener('load', () => sections[dry]?.scrollIntoView({ behavior: 'instant' }));
-const water = dry === undefined ? createWater(canvas) : null;
-if (water) {
-  canvas.addEventListener('webglcontextlost', dryUp);
+const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The speed is measured before anything changes, so nobody sees the page switch back. */
+function fillCanvas(): Water | null {
   document.body.prepend(canvas);
+  const water = createWater(canvas, !isStill);
+  if (!water?.isSoft) return water;
+  water.resize(water.start());
+  return water.cost(MOST_MS) > MOST_MS ? null : water;
+}
+const water = dry === undefined ? fillCanvas() : null;
+if (!water) canvas.remove();
+else {
+  canvas.addEventListener('webglcontextlost', dryUp);
   document.documentElement.classList.add('wet');
-  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!isStill) document.documentElement.classList.add('flows');
   void document.fonts.load('600 100px Onest').then(() => createScene(water, canvas, isStill)).catch(dryUp);
 }

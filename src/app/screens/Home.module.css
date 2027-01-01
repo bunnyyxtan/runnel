@@ -1,0 +1,45 @@
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.balance { position: relative; overflow: hidden; padding: 1.25rem; border-radius: var(--round-panel); background: var(--sky) var(--water) 30% 100% / 70rem auto; }
+.balance > :not(.ripple) { position: relative; }
+.label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; font-weight: 500; }
+.label button { margin-inline-end: -0.75rem; font-size: var(--text-small); }
+/* Money has come in: rings run over the water, once. */
+.ripple { position: absolute; inset-block-start: 50%; inset-inline-start: 7rem; width: 0; opacity: 0; }
+.ripple::before, .ripple::after { content: ''; position: absolute; inset: -24rem; border: 1.25rem solid var(--white); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ripple { opacity: 1; }
+  .ripple::before, .ripple::after { animation: ring 1600ms var(--ease) both; }
+  .ripple::after { animation-delay: 180ms; }
+}
+@keyframes ring { from { opacity: 0.8; transform: scale(0.04); } to { opacity: 0; transform: scale(1.6); } }
+/* Large text must not break the figure in two: then it takes the size that fits. */
+.amount { font-size: min(clamp(2.5rem, 1.6rem + 4.5vw, 4rem), 13cqi); font-weight: 600; letter-spacing: -0.045em; line-height: 1.15; overflow-wrap: anywhere; }
+.unit { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
+.loading { font-size: 1.5rem; letter-spacing: -0.02em; }
+.under { min-height: 1.6em; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 0.625rem; margin-block-start: 1rem; }
+/* On a phone the words need the room. */
+@container (max-width: 28rem) { .actions a { padding-inline: 0.75rem; } .actions svg { display: none; } }
+.panel { min-width: 0; padding: 1.25rem 1.25rem 0.375rem; border-radius: var(--round-panel); background: var(--white); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-block-end: 0.25rem; color: var(--ink-2); font-size: var(--text-small); }
+.head h2 { color: var(--ink); }
+.head a { margin-block: -0.5rem; padding-block: 0.5rem; }
+.empty { display: grid; justify-items: start; gap: 1rem; padding-block-end: 1rem; }
+@media (min-width: 40rem) {
+  .balance { padding: 1.5rem 2rem 2rem; }
+  .actions { grid-template-columns: minmax(11rem, max-content); }
+  .panel { padding: 1.5rem 1.75rem 0.5rem; }
+}
+/* The lines in it follow the room this panel has, not the window. */
+.latest { container-type: inline-size; }
+/* With enough room the balance goes across the page, and below it the latest payments stand beside the clients. */
+@container (min-width: 50rem) {
+  .home:has(> .latest) { grid-template-columns: minmax(0, 1.75fr) minmax(24rem, 1fr); }
+  .top { grid-column: 1 / -1; }
+  .balance { background-size: 100rem auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 2rem; }
+  .label { justify-content: start; }
+  .amount { font-size: 3.5rem; }
+  .actions { margin: 0; }
+}
+@container (min-width: 56rem) { .home { grid-template-columns: minmax(0, 1.75fr) minmax(24rem, 1fr); } }

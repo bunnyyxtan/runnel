@@ -1,0 +1,18 @@
+.facts > div { padding-block: 0.875rem; border-block-start: 1px solid var(--line); }
+.facts > .main { padding-block-start: 0; border: 0; }
+.facts dt { color: var(--ink-2); }
+.facts dd { font-weight: 500; }
+.big { font-size: min(clamp(2rem, 1.5rem + 2vw, 2.5rem), 11cqi); letter-spacing: -0.035em; line-height: 1.25; }
+.big > span { white-space: normal; }
+.facts > .pair { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
+.facts > :last-child { padding-block-end: 0; }
+.facts > .pair dd { margin-inline-start: auto; }
+.compare { display: flex; gap: 0.5rem; margin-block-start: 0.75rem; }
+/* In one line the main button takes the room that is left. Below each other, both are as wide as the card. */
+.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.actions > * { flex: 1 0 auto; }
+.actions > :first-child { flex: 999 1 13rem; }
+.last { display: flex; gap: 0.75rem; color: var(--ink-2); }
+.last svg { flex: none; margin-block-start: 0.125rem; color: var(--ink); }
+.facts .name { font-weight: 600; }
+.wallet { margin-block-start: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--round-control); background: var(--soft); }

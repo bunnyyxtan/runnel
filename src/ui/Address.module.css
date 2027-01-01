@@ -1,0 +1,8 @@
+/* The size follows the room the address has, not the window. */
+.full { display: block; container-type: inline-size; width: 100%; font-family: var(--font-address); line-height: 1.7; }
+.groups { display: grid; grid-template-columns: repeat(5, max-content); justify-content: var(--address-side, start); column-gap: 0.65em; font-size: clamp(0.9375rem, 6.2cqi, 1.125rem); text-align: start; }
+@container (max-width: 15rem) { .groups { grid-template-columns: repeat(3, max-content); } }
+@container (max-width: 9.5rem) { .groups { grid-template-columns: repeat(2, max-content); font-size: 0.8125rem; } }
+/* Every other group in blue: the eye keeps its place while it compares. */
+.groups > :nth-child(even) { color: var(--link); }
+.short { font-family: var(--font-address); white-space: nowrap; }

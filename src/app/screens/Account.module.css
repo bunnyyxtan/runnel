@@ -1,0 +1,12 @@
+.links { gap: 0; padding-block: 0.5rem; }
+.links li + li { border-block-start: 1px solid var(--line); }
+.links a { display: flex; align-items: center; gap: 1rem; min-height: 4.75rem; padding-block: 0.75rem; color: inherit; text-decoration: none; }
+.links a > span { flex: 1; display: grid; min-width: 0; }
+.links strong { font-weight: 600; }
+.links strong + span { color: var(--ink-2); font-size: var(--text-small); }
+.links svg:last-child { color: var(--control); transition: transform 200ms var(--ease); }
+.more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-inline: 1.25rem; }
+@media (min-width: 40rem) { .more { padding-inline: 2rem; } }
+/* On large windows it is at the end of the menu. */
+@media (min-width: 60rem) { .help { display: none; } }
+@media (hover: hover) { .links a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; } .links a:hover svg:last-child { transform: translateX(3px); } }

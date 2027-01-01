@@ -1,0 +1,6 @@
+.steps { display: grid; gap: 1.5rem; }
+.steps li { display: flex; gap: 1rem; }
+.number { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--sky); font-weight: 600; }
+.words { min-width: 0; display: grid; gap: 0.125rem; padding-block-start: 0.25rem; }
+.words strong { font-weight: 600; }
+.words span { color: var(--ink-2); }

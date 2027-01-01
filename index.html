@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%BRAND%: a separate USDT address for every client</title>
+    <meta name="description" content="Give each client their own USDT address on BNB Chain. All payments land in one balance that only you can send from." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#bcd9ea" />
+    <link rel="stylesheet" href="/src/site/site.css" />
+    <link rel="stylesheet" href="/src/site/landing.css" />
+    <script type="module" src="/src/site/landing.ts"></script>
+  </head>
+  <body class="landing">
+    <!-- top -->
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <div class="lead">
+            <h1><span>Give every client their own address.</span> <span>Spend it all together.</span></h1>
+            <p>Each client pays USDT to an address made only for them. You see one balance and send from it.</p>
+            <div class="actions">
+              <a class="button primary" href="/app/">Create an account</a>
+              <a class="button secondary" href="/demo/">Try the demo</a>
+            </div>
+            <p class="small">No email and no wallet app needed. Sending costs about 0.01&nbsp;USDT.</p>
+          </div>
+          <figure class="join" aria-label="Three clients pay to three different addresses. The money adds up in one balance.">
+            <div class="try">Press a button to see a payment arrive. No real money moves.</div>
+            <ul>
+              <li data-pays="450"><strong>Okafor &amp; Sons</strong><span>0x5ceC<br />…&nbsp;13d3</span><b>450.00</b><button type="button" hidden>Pay 450</button></li>
+              <li data-pays="2310"><strong>Studio Nord</strong><span>0x643E<br />…&nbsp;9014</span><b>2,310.00</b><button type="button" hidden>Pay 2,310</button></li>
+              <li data-pays="1200"><strong>Ana Duarte</strong><span>0x218e<br />…&nbsp;d9fE</span><b>1,200.00</b><button type="button" hidden>Pay 1,200</button></li>
+            </ul>
+            <p><span>Your balance</span><b>3,960.00 <small>USDT</small></b></p>
+          </figure>
+        </div>
+        <div class="pool"><button type="button" class="calm" hidden>Pause animation</button></div>
+        <p class="said visually-hidden" role="status"></p>
+      </section>
+
+      <section class="compare" aria-labelledby="compare-title">
+        <div class="wrap">
+          <div class="intro">
+            <h2 id="compare-title">What a client can look up about you</h2>
+            <p>Payments on a blockchain are public. Whoever knows an address can read everything that ever happened there. This is what Studio Nord finds after paying you.</p>
+          </div>
+          <div class="records">
+            <div>
+              <h3>You give everyone the same address</h3>
+              <table>
+                <thead><tr><th scope="col">On the public record</th><th scope="col">USDT</th></tr></thead>
+                <tbody>
+                  <tr><td>In, their own payment</td><td>2,310.00</td></tr>
+                  <tr><td>In, from somebody else</td><td>1,200.00</td></tr>
+                  <tr><td>In, from somebody else</td><td>450.00</td></tr>
+                  <tr><td>Out, to a wallet you paid</td><td>−200.00</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Left at this address</th><td>3,760.00</td></tr></tfoot>
+              </table>
+              <p>Studio Nord knows what others pay you and how much you have.</p>
+            </div>
+            <div>
+              <h3>You give each client their own</h3>
+              <table>
+                <thead><tr><th scope="col">On the public record</th><th scope="col">USDT</th></tr></thead>
+                <tbody>
+                  <tr><td>In, their own payment</td><td>2,310.00</td></tr>
+                  <tr><td>Out, to an address many people share</td><td>−2,310.00</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Left at this address</th><td>0.00</td></tr></tfoot>
+              </table>
+              <p>Studio Nord finds its own payment. The page says nothing about your other clients or your balance.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <h2 id="how-title">How it works</h2>
+          <ol>
+            <li>
+              <div><h3>Add a client</h3><p>Type a name. The app makes an address for this client, and it stays the same for every payment.</p></div>
+              <picture>
+                <source media="(min-width: 40rem)" srcset="/src/site/pictures/wide-add.webp" width="1710" height="1103" />
+                <img src="/src/site/pictures/add.webp" width="700" height="520" alt="The app asks for the name of the client. Studio Nord is filled in, with a button to create their address." loading="lazy" />
+              </picture>
+            </li>
+            <li>
+              <div><h3>Send them the address</h3><p>They pay USDT on BNB Chain from the wallet they already use. They need no account here.</p></div>
+              <picture>
+                <source media="(min-width: 40rem)" srcset="/src/site/pictures/wide-address.webp" width="1710" height="1103" />
+                <img src="/src/site/pictures/address.webp" width="700" height="1224" alt="The page of Studio Nord with a QR code, the address, and buttons to copy or share it." loading="lazy" />
+              </picture>
+            </li>
+            <li>
+              <div><h3>Send from one balance</h3><p>Payments from all clients add up by themselves. You check every payment before it leaves.</p></div>
+              <picture>
+                <source media="(min-width: 40rem)" srcset="/src/site/pictures/wide-balance.webp" width="1710" height="1103" />
+                <img src="/src/site/pictures/balance.webp" width="700" height="1248" alt="The first page of the app: 3,759.98 USDT ready to send, and below it the latest payments: three from clients and one that was sent." loading="lazy" />
+              </picture>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sees" id="who-sees-what" aria-labelledby="sees-title">
+        <div class="wrap">
+          <h2 id="sees-title">Who can see what</h2>
+          <div class="eyes">
+            <div class="map" data-view="you" aria-hidden="true" hidden>
+              <p class="view"><span data-view="you">What you see</span><span data-view="client">What Studio Nord sees</span><span data-view="payee">What the wallet you pay sees</span><span data-view="any">What anyone can look up</span><span data-view="near">What NEAR Intents sees</span><span data-view="runnel">What our server can see</span></p>
+              <div class="name one" data-seen="you">Okafor &amp; Sons</div>
+              <div class="name two" data-seen="you client">Studio Nord</div>
+              <div class="name three" data-seen="you">Ana Duarte</div>
+              <div class="address one" data-seen="you any near runnel"><span>0x5ceC…</span><b>450.00</b></div>
+              <div class="address two" data-seen="you client any near runnel"><span>0x643E…</span><b>2,310.00</b></div>
+              <div class="address three" data-seen="you any near runnel"><span>0x218e…</span><b>1,200.00</b></div>
+              <div class="shared" data-seen="you client payee any near runnel">An address many people share</div>
+              <div class="balance" data-seen="you near runnel"><span>Your balance</span><b>3,760.00</b></div>
+              <div class="wallet" data-seen="you payee any near runnel"><span>The wallet you pay</span><b>200.00</b></div>
+            </div>
+            <dl>
+              <div data-view="client"><dt>Your client</dt><dd>The address you gave them, their own payment, and that it moved on to an address many people share. Not your other clients, and not your balance.</dd></div>
+              <div data-view="payee"><dt>The person you pay</dt><dd>The amount, the time, and a sending address that many people share. Not which clients the money came from.</dd></div>
+              <div data-view="any"><dt>Anyone else</dt><dd>Every payment on the public record, with its address, amount and time. The record does not say that the addresses are yours or belong together.</dd></div>
+              <div data-view="near"><dt>NEAR Intents</dt><dd>All your addresses, payments and your balance. This is the network that moves the money. It does not get the names you give to clients and wallets.</dd></div>
+              <div data-view="runnel"><dt>%BRAND%</dt><dd>Our server passes payment requests on to NEAR Intents. It can see which addresses belong to one account, the amount and the wallet you pay. The sign-in it passes on would also let it read your balance and payments for up to 15 minutes. It does not do that, and it stores and logs none of this. Your password, your 12 words and the names you give to clients and wallets stay in your browser.</dd></div>
+            </dl>
+          </div>
+          <div class="note">
+            <h3>What can still connect your payments</h3>
+            <p>Amounts and times stay public. If 1,234.56&nbsp;USDT comes in and 1,234.56&nbsp;USDT goes out an hour later, people can guess that the two belong together. The app warns you before you send an amount like that.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="safety" id="safety" aria-labelledby="safety-title">
+        <div class="wrap">
+          <h2 id="safety-title">Only you can send your money</h2>
+          <div class="gate" hidden>
+            <div class="vessel"></div>
+            <div class="door"></div>
+            <p class="payee"><span>The wallet you pay</span><b>0.00</b></p>
+            <div class="keys">
+              <button type="button" class="button primary key">Sign with your key</button>
+              <button type="button" class="button secondary stranger">Try without your key</button>
+            </div>
+            <p class="told" role="status"></p>
+          </div>
+          <ul>
+            <li><h3>The keys are yours</h3><p>They are made in your browser and stored there, encrypted with your password. We cannot see, reset or replace them.</p></li>
+            <li><h3>Checked before it is signed</h3><p>The app compares the wallet and the amount with the record NEAR Intents shows for this payment. If they differ, it does not sign.</p></li>
+            <li><h3>12 words bring it back</h3><p>Write them on paper. They open your account on a new device. If you lose both the device and the words, nobody can help.</p></li>
+            <li><h3>It locks itself</h3><p>After 5 minutes without use, the app forgets the keys until you enter your password again.</p></li>
+          </ul>
+          <div class="trust">
+            <h3>What you still have to trust</h3>
+            <p>NEAR Intents, which runs the network your balance is on. Tether, which issues USDT and can freeze it. And this website, which delivers the app. No outside firm has checked %BRAND% yet, so start with a small amount.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="answers" id="questions" aria-labelledby="cost-title">
+        <div class="wrap">
+          <div class="cost">
+            <h2 id="cost-title">What it costs</h2>
+            <dl>
+              <div><dt>Getting paid</dt><dd>Free</dd></div>
+              <div><dt>Adding it to your balance</dt><dd>Free</dd></div>
+              <div><dt>Sending</dt><dd>About 0.01&nbsp;USDT</dd></div>
+            </dl>
+            <p>NEAR Intents takes the fee for sending and can change it. You see it before you send. %BRAND% adds nothing. Your client pays the usual network fee of their own wallet.</p>
+          </div>
+          <div class="questions">
+            <h2>Questions</h2>
+            <details><summary>What does my client need?</summary><p>Any wallet that can send USDT on BNB Chain. They see a normal address and pay to it as always.</p></details>
+            <details><summary>Which coins can I use?</summary><p>Only USDT on BNB Chain, also called BEP20. Other coins, or USDT on another network, may be lost.</p></details>
+            <details><summary>What if I forget my password?</summary><p>Enter your 12 words and choose a new password.</p></details>
+            <details><summary>Can I use my phone and my computer?</summary><p>Yes. Enter your 12 words on the second device. The names of your clients and the wallets you saved are stored only in each browser, so you enter them once more there.</p></details>
+            <details><summary>Can I take a payment back?</summary><p>No. A payment on the blockchain is final. The app shows you the whole address and the amount before you send.</p></details>
+            <details><summary>Where can I not use it?</summary><p>NEAR Intents is not offered in some countries and regions. The <a href="/terms/#places">terms list all of them</a>.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="last" aria-labelledby="last-title">
+        <div class="wrap">
+          <h2 id="last-title">Try it with pretend money first</h2>
+          <p>The demo is the real app with a pretend network behind it. You can get paid, send, and see what other people can see.</p>
+          <div class="actions">
+            <a class="button primary" href="/demo/">Try the demo</a>
+            <a class="button secondary" href="/app/">Create an account</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- bottom -->
+  </body>
+</html>

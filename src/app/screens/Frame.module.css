@@ -1,0 +1,22 @@
+.frame { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
+.top { padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 1rem; }
+.top a { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; }
+.main { container-type: inline-size; padding: 0.5rem 1.25rem 3rem; }
+.main > * { max-width: 36rem; margin-inline: auto; }
+.panel { --note: var(--soft); --wide: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; border-radius: var(--round-panel); background: var(--white); }
+.picture { display: none; }
+@media (min-width: 40rem) {
+  .top { padding: 2rem; }
+  .main { padding-block-start: 4vh; }
+  .panel { padding: 2rem; gap: 1.5rem; }
+}
+/* Two halves: what you do now, and what it is for. */
+@media (min-width: 64rem) {
+  .frame { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+  .top { grid-area: 1 / 1; padding: 2rem clamp(2rem, 5vw, 6rem); }
+  .main { grid-area: 2 / 1; align-self: center; width: 100%; padding: 1rem clamp(2rem, 5vw, 6rem) 6rem; }
+  .main > * { margin-inline: 0; }
+  .picture { grid-area: 1 / 2 / 3 / 3; position: sticky; inset-block-start: 0; display: grid; align-items: center; height: 100dvh; padding: clamp(2rem, 5vw, 6rem); background: var(--white); }
+  .picture::before { content: ''; position: absolute; inset: calc(50% - 5rem) 0 0; background: var(--water) 50% 0 / 100rem auto; }
+  .picture > * { position: relative; }
+}

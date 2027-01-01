@@ -1,0 +1,140 @@
+/*
+ * The wet version of the first page: `wet` is set by the script when this browser can draw the water, `flows` when
+ * things may also move. Without the script nothing here applies, and the page is the plain one from site.css.
+ * Layers: words 2, the map's ground 3, water 5, the map's boxes and what lies on the water 6.
+ */
+.water { position: absolute; inset: 0 0 auto; z-index: 5; width: 100%; height: calc(100lvh + 18rem); pointer-events: none; }
+.pool, [hidden] { display: none; }
+.wet body { background: var(--soft); }
+@media (min-width: 112rem) { .wet body { --wide: 98rem; } }
+.wet .landing .wrap, .wet .top, .wet .footer { position: relative; z-index: 2; }
+.wet .landing { --plain: var(--white); }
+.wet .landing .compare, .wet .landing .sees { background: var(--soft); }
+
+/* First screen: three clients pay, everything runs into one balance */
+.wet .landing .hero { padding-block: 0; }
+.wet .hero .wrap { min-height: 0; padding-block: clamp(0.5rem, 3vh, 3rem) 0; align-items: start; }
+.wet .pool { position: relative; display: block; height: clamp(20rem, 48vh, 36rem); margin-block-start: 1.5rem; }
+.calm { position: absolute; inset-block-end: 4rem; inset-inline-end: max(var(--side), (100% - var(--wide)) / 2 + var(--side)); z-index: 6; min-height: 2.75rem; padding-inline: 1.125rem; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+@media (hover: hover) { .calm:hover { background: var(--white); } }
+.wet .try { display: block; margin-block-end: 0.75rem; color: var(--ink-2); font-size: var(--text-small); }
+@media (max-width: 61.99rem) {
+  .wet .hero .wrap { gap: 1.5rem; }
+  .wet .hero .actions .button { flex: 1 1 auto; padding-inline: 0.75rem; font-size: 1rem; }
+}
+.wet .join li { margin: 0; padding: clamp(0.75rem, 4cqi, 1.25rem); }
+.wet .join li::after, .wet .join li b { display: none; }
+/* The water shows the balance. Screen readers read it here. */
+.wet .join > p { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; background: none; clip-path: inset(50%); white-space: nowrap; }
+.wet .join button { min-height: 2.75rem; padding: 0.375rem 0; border: 0; border-radius: 999px; background: var(--ink); color: var(--white); font-size: max(0.875rem, min(1rem, 4.4cqi)); font-weight: 600; white-space: nowrap; transition: transform 160ms var(--ease), background-color 150ms; }
+.wet .join button:active { transform: scale(0.96); }
+@media (hover: hover) { .wet .join button:hover { background: var(--ink-hover); } }
+@media (min-width: 62rem) {
+  .wet .pool { margin-block-start: 0; }
+  .wet .hero .wrap { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .wet .hero h1 { font-size: clamp(3rem, min(4.5vw, 7.4vh), 5rem); }
+  .wet .join { padding-block-start: 0.5rem; }
+  .wet .join ul { gap: clamp(1rem, 3.5cqi, 1.75rem); }
+  .wet .join li:nth-child(2) { translate: 0 4.5rem; }
+  .wet .join li:nth-child(3) { translate: 0 1.5rem; }
+}
+.flows .hero h1 span, .flows .lead > :not(h1) { animation: rise 900ms var(--ease) both; }
+.flows .hero h1 span + span { animation-delay: 90ms; }
+.flows .lead > :nth-child(2) { animation-delay: 180ms; }
+.flows .lead > :nth-child(3) { animation-delay: 240ms; }
+.flows .lead > :nth-child(4) { animation-delay: 300ms; }
+.flows .join li { animation: land 800ms var(--ease) both; }
+.flows .join li:nth-child(2) { animation-delay: 110ms; }
+.flows .join li:nth-child(3) { animation-delay: 220ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+@keyframes land { from { opacity: 0; transform: translateY(-2rem); } }
+
+/* Two scenes stand still while the page moves on. A wave runs over the picture and leaves the next one behind. */
+@media (min-width: 62rem) and (min-height: 38rem) {
+  .flows .compare, .flows .how { padding-block: 0; }
+  .flows .compare { height: 230vh; }
+  .flows .how { height: 330vh; }
+  .flows .compare > .wrap, .flows .how > .wrap { position: sticky; inset-block-start: 0; display: grid; align-content: center; min-height: 100vh; padding-block: clamp(1.25rem, 3vh, 5rem); }
+
+  .flows .compare > .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4rem clamp(3rem, 7vw, 8rem); align-items: center; }
+  .flows .intro { margin: 0; }
+  .flows .intro h2 { font-size: clamp(2.5rem, 4vw, 4.5rem); }
+  .flows .records { grid-template: auto / minmax(0, 1fr); gap: 0; }
+  .flows .records > div { display: grid; grid-area: 1 / 1; grid-template-rows: auto 1fr auto; gap: 1.5rem; padding: 2.25rem 2.5rem; border-radius: var(--round-panel); background: var(--white); --plain: var(--soft); }
+  .flows .records h3 { font-size: 1.5rem; }
+  .flows .records > div:last-child { clip-path: inset(100% 0 0); }
+
+  .flows .how h2 { margin-block-end: 3rem; }
+  .flows .how ol { grid-template: repeat(3, auto) / minmax(16rem, 0.62fr) minmax(0, 1.6fr); gap: 1.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; margin: 0; }
+  .flows .how li { display: contents; }
+  .flows .how li > div { counter-increment: step; }
+  .flows .how li > div { display: grid; gap: 0.5rem; grid-column: 1; padding-inline-start: 1.5rem; border-inline-start: 3px solid var(--line); color: var(--ink-2); transition: color 300ms, border-color 300ms; }
+  .flows .how li > div.now { border-color: var(--ink); color: var(--ink); }
+  .flows .how h3 { padding: 0; }
+  .flows .how li > picture { grid-area: 1 / 2 / 4 / 3; align-self: center; justify-self: end; width: min(100%, 62vh * 1.55); aspect-ratio: 1.55; overflow: hidden; border: 1px solid var(--line); border-radius: var(--round-panel); background: var(--soft); }
+  .flows .how li + li > picture { clip-path: inset(100% 0 0); }
+  .flows .how img { width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; object-position: 0 0; }
+}
+
+/* Who can see what: a map of the money. What somebody cannot see runs dry. */
+.wet .map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(1.625rem, 4.4vh, 3.5rem) clamp(0.375rem, 1.6vw, 1rem); font-size: clamp(min(0.8125rem, 3.4vw), 2.6vw, 1rem); line-height: 1.3; text-align: center; }
+.map > div { position: relative; display: grid; gap: 0.125rem; align-content: center; min-height: 2.5rem; padding: 0.375rem; border-radius: var(--round-control); background: var(--white); font-weight: 600; }
+.map b { font-variant-numeric: tabular-nums; }
+.map span { font-weight: 400; }
+.map .address span { font-family: var(--font-address); }
+.map .one { grid-column: 1 / span 2; }
+.map .two { grid-column: 3 / span 2; }
+.map .three { grid-column: 5 / span 2; }
+.map .shared { grid-column: 1 / -1; background: var(--ink); color: var(--white); }
+.map .balance { grid-column: 1 / span 3; min-height: clamp(3.5rem, 8vh, 5rem); background: var(--sky); font-size: 1.125em; }
+.map .wallet { grid-column: 4 / span 3; font-size: 1.125em; }
+.map .view { display: grid; grid-column: 1 / -1; justify-items: start; margin-block-end: -0.75rem; font-size: 1.25rem; font-weight: 600; text-align: start; }
+.map .view span { grid-area: 1 / 1; font-weight: 600; opacity: 0; transition: opacity 250ms; }
+.map > div::after { content: 'hidden'; position: absolute; inset: 0; display: grid; place-items: center; border: 1.5px dashed var(--control); border-radius: inherit; background: var(--soft); color: var(--ink-2); font-family: var(--font); font-weight: 400; opacity: 0; transition: opacity 300ms; }
+.map > div.unseen::after { opacity: 1; }
+.map[data-view=you] .view [data-view=you], .map[data-view=client] .view [data-view=client], .map[data-view=payee] .view [data-view=payee], .map[data-view=any] .view [data-view=any], .map[data-view=near] .view [data-view=near], .map[data-view=runnel] .view [data-view=runnel] { opacity: 1; }
+/* This part has no layer of its own, so that the map can stand above the water and its words below. */
+.wet .landing .sees .wrap { z-index: auto; }
+.wet .map { position: sticky; inset-block-start: 0; z-index: 6; padding-block: 1rem 1.25rem; }
+/* The boxes stand in front of the water, and the water in front of this ground, which covers the list that scrolls behind. */
+.veil { position: sticky; inset-block-start: 0; z-index: 3; background: var(--soft); }
+@media (max-width: 61.99rem) { .wet .sees dl { position: relative; z-index: 1; } }
+@media (max-width: 61.99rem) and (max-height: 38rem) { .wet .map, .veil { position: relative; } }
+@media (min-width: 62rem) {
+  .wet .eyes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 clamp(3rem, 7vw, 8rem); margin-block-end: 3rem; }
+  .veil { display: none; }
+  .wet .map { grid-column: 2; grid-row: 1; align-self: start; inset-block-start: max(1rem, 50vh - 19rem); padding-block: 1.5rem; }
+  .wet .sees dl { grid-column: 1; grid-row: 1; margin: 0; }
+  .wet .sees dl > div { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 44vh; padding-block: 2rem; border: 0; transition: opacity 300ms; }
+  .flows .sees dl:has(.now) > div:not(.now) { opacity: 0.65; }
+  .wet .sees dt { font-size: 2rem; }
+}
+
+/* The gate: water leaves only while the key is held */
+.wet .gate { position: relative; display: grid; justify-items: center; }
+.gate .vessel { width: 100%; height: 11rem; border: 3px solid var(--white); border-block-start: 0; border-radius: 0 0 var(--round-panel) var(--round-panel); }
+.gate .door { position: relative; width: 4.5rem; height: 0.875rem; margin-block-start: -0.5rem; border-radius: 999px; background: var(--white); transition: translate 320ms var(--ease), opacity 320ms; }
+.gate.open .door { translate: 3.75rem 0; }
+.gate.refused .door { animation: refuse 420ms var(--ease); }
+@keyframes refuse { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.gate .payee { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; width: min(24rem, 100%); margin-block-start: 8rem; padding: 1rem 1.5rem; border-radius: var(--round-control); background: var(--white); color: var(--ink); }
+.gate b { font-variant-numeric: tabular-nums; }
+.gate .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-block-start: 1.5rem; }
+.gate .button { min-height: 3.5rem; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-touch-callout: none; }
+.gate .key { background: var(--sky); color: var(--ink); }
+.gate .stranger { border-color: var(--white); background: none; color: var(--white); }
+.gate .told { min-height: 1.6em; margin-block-start: 1rem; text-align: center; }
+@media (hover: hover) { .gate .key:hover { background: var(--white); } .gate .stranger:hover { background: var(--ink-hover); } }
+@media (max-width: 61.99rem) { .wet .gate { margin-block-start: 3rem; } }
+@media (min-width: 62rem) {
+  .wet .safety .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem clamp(3rem, 7vw, 8rem); align-items: center; }
+  .wet .safety h2, .wet .trust { grid-column: 1 / -1; }
+  .wet .safety h2 { font-size: clamp(2.5rem, 4vw, 4.5rem); }
+  .wet .safety ul { grid-template-columns: minmax(0, 1fr); gap: 2rem; margin: 0; }
+  .wet .gate { grid-column: 2; grid-row: 2; }
+}
+
+/* The end: the water has risen, and the last words lie on it */
+.wet .landing .last { position: relative; min-height: 84vh; padding-block: 16rem 6rem; background: var(--white); }
+.wet .last .wrap, .wet .footer { z-index: 6; }
+.wet .last h2 { font-size: clamp(2.5rem, 6vw, 6rem); letter-spacing: -0.045em; line-height: 1; }

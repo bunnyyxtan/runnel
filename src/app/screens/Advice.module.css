@@ -1,0 +1,6 @@
+.points { display: grid; gap: 1rem; }
+.points li { display: flex; gap: 0.875rem; }
+.points li > span { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--good-soft); color: var(--good); }
+.points .open > span { background: var(--warn-soft); color: var(--warn-text); }
+.points strong { display: block; color: var(--ink); font-weight: 600; }
+.points p { min-width: 0; color: var(--ink-2); }

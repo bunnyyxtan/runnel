@@ -1,0 +1,7 @@
+@import '../ui/base.css';
+
+/* On a big window the pages show more, not larger things: one small step in size, for the distance to a big monitor. */
+@media (min-width: 112.5rem) { html { font-size: 106.25%; } }
+
+/* A mouse needs less room than a finger. */
+@media (min-width: 60rem) and (pointer: fine) { :root { --target: 2.75rem; } }

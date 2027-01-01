@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy, %BRAND%</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#eef5f9" />
+    <link rel="stylesheet" href="/src/site/site.css" />
+  </head>
+  <body>
+    <!-- top -->
+    <main id="main" class="text">
+      <h1>Privacy</h1>
+      <p>Version of 30 December 2026. In short: we have no accounts, no cookies, no statistics and no database.</p>
+
+      <h2>What stays in your browser</h2>
+      <p>Your 12 words, your keys, the names of your clients, the wallets you save and your list of payments. They are encrypted with your password. Your password itself is not stored. If you remove the account from the browser, all of this is deleted there.</p>
+
+      <h2>What passes through our server</h2>
+      <p>When you add a client, when their money moves to your balance, and when you send, the app asks for a price. This request goes through our server to NEAR Intents. It contains your account numbers at NEAR Intents, a sign-in that is valid for 15 minutes, the amount, and the wallet you pay.</p>
+      <p>With this sign-in the server could also read your balance and your list of payments at NEAR Intents until it runs out. It cannot send money with it. Our server does not read them.</p>
+      <p>We do not store this, and we keep no log of it. While we look for a fault, we can watch requests as they come in, with your internet address and the page you open. We do not save them. To stop abuse, the server counts requests per internet address for one minute.</p>
+      <p>Our server runs at Cloudflare. As with every website, the company that runs the server sees your internet address and which page you open.</p>
+
+      <h2>What NEAR Intents sees</h2>
+      <p>Your browser also talks to NEAR Intents directly. NEAR Intents sees your internet address, all your addresses, your balance, and every payment. It can keep this data and check it against sanctions lists. It does not get the names you give to clients and wallets. Your browser also reads two technical values from public servers of the NEAR blockchain, which see your internet address.</p>
+
+      <h2>What everybody sees</h2>
+      <p>Payments on BNB Chain are public for good: addresses, amounts and times. Nobody can delete them. <a href="/#who-sees-what">See who can see what</a>.</p>
+      <p>The app has links to BscScan, a website that shows this public record. If you press one, BscScan sees your internet address and which payment you look at.</p>
+
+      <h2>The demo</h2>
+      <p>The demo sends nothing to anybody. Everything in it is made up and gone when you close the page.</p>
+
+      <!-- contact -->
+    </main>
+    <!-- bottom -->
+  </body>
+</html>

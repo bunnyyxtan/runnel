@@ -1,0 +1,21 @@
+/* The white panel with one thing below the other, shared by all forms and detail pages. */
+.panel { --note: var(--soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; border-radius: var(--round-panel); background: var(--white); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.quiet { color: var(--ink-2); }
+@media (min-width: 40rem) { .panel { padding: 2rem; gap: 1.5rem; } }
+
+/* One column, or two where the page has room: the task on the left, what helps with it on the right. */
+.split, .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@container (min-width: 50rem) {
+  .split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .alone { width: 100%; max-width: 44rem; }
+}
+
+/* Wide windows have room for something that goes with the page, beside it. A list gets more of the room than what stands beside it. */
+.beside { display: none; }
+@container (min-width: 56rem) {
+  .wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .wide > .alone { max-width: none; }
+  .list { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .beside { display: grid; }
+}

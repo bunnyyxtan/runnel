@@ -1,0 +1,25 @@
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: var(--target); padding: 0.5rem 1.5rem; border: 1.5px solid transparent; border-radius: 999px; background: none; color: var(--ink); font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 150ms, border-color 150ms, transform 160ms var(--ease); }
+.button:active { transform: scale(0.97); }
+.button svg { transition: transform 200ms var(--ease); }
+.button[aria-disabled] { cursor: progress; }
+.button:disabled { border-color: var(--line); color: var(--control); cursor: default; }
+/* Full width where the page is narrow. With more room a button is as wide as its words, and starts where the fields start. */
+.wide { width: 100%; }
+@container (min-width: 40rem) { .wide { justify-self: start; width: var(--wide, auto); min-width: 13rem; } }
+.primary { background: var(--ink); color: var(--white); }
+.secondary { background: var(--white); border-color: var(--ink); }
+.quiet { padding-inline: 0.75rem; }
+/* Small to look at, with the full height for a finger around it. */
+.inline { position: relative; min-height: 0; padding: 0; border: 0; color: var(--link); }
+.inline::after { content: ''; position: absolute; inset: -0.625rem -0.5rem; }
+.danger { background: var(--danger); color: var(--white); }
+@media (hover: hover) {
+  .primary:hover { background: var(--ink-hover); }
+  .secondary:hover { background: var(--soft); }
+  .quiet:hover { background: var(--soft); }
+  .inline:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .danger:hover { background: var(--danger-text); }
+}
+.spinner { width: 1.125rem; height: 1.125rem; border: 2.5px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: turn 800ms linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (forced-colors: active) { .primary, .danger { border-color: ButtonText; } }

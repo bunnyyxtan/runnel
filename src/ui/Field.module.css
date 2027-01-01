@@ -1,0 +1,22 @@
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.label { font-weight: 600; }
+.hint { color: var(--ink-2); }
+.box { display: flex; align-items: center; min-height: 3.5rem; border: 1.5px solid var(--control); border-radius: var(--round-control); background: var(--white); }
+.box:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.box:has([aria-invalid]) { border-color: var(--danger); }
+.box:has([aria-invalid]):focus-within { box-shadow: 0 0 0 1.5px var(--danger); }
+.input { flex: 1; width: 100%; min-width: 0; min-height: 3.375rem; padding: 0.75rem 1rem; border: 0; border-radius: inherit; background: none; }
+.input:focus-visible { outline: 3px solid transparent; }
+.input::placeholder { color: var(--control); opacity: 1; }
+/* Edge would add an eye of its own beside our Show button. */
+.input::-ms-reveal { display: none; }
+.area { field-sizing: content; min-height: 5.25rem; resize: none; line-height: 1.6; overflow-wrap: anywhere; }
+.address { font-family: var(--font-address); }
+.suffix { padding-inline-end: 1rem; color: var(--ink-2); font-weight: 600; }
+.show { align-self: stretch; padding-inline: 1rem; border: 0; border-radius: inherit; background: none; color: var(--link); font-weight: 600; }
+.show:focus-visible { outline-offset: -4px; }
+/* Always in the page, so that screen readers announce what appears in it. Empty, it takes no room. */
+.field > [role='alert']:empty { position: absolute; }
+.error { display: flex; gap: 0.5rem; color: var(--danger-text); font-weight: 500; }
+.error svg { margin-block-start: 0.2rem; }

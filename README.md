@@ -43,6 +43,8 @@ The site runs on Cloudflare Workers, which differs from Node in some details. So
 3. `npx wrangler login`, then `npm run deploy`. It stops with a message if something from step 1 or 2 is missing.
 4. `npx wrangler secret put NEAR_INTENTS_KEY`, and paste the partner key when it asks. Until then only the demo works.
 
+After that, every push to `main` goes online by itself: Cloudflare (Workers Builds) runs the type check and the unit tests, then `npm run deploy`. A push that fails them changes nothing online. Other branches are not built.
+
 ## How it works
 
 1. **Account.** The browser makes 12 words (BIP39). A separate worker holds them and is the only place that signs. In browser storage they are encrypted with your password (scrypt, AES-GCM).
